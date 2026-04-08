@@ -60,6 +60,36 @@ const updateActiveNav = () => {
 window.addEventListener("scroll", updateActiveNav);
 window.addEventListener("load", updateActiveNav);
 
+// Reveal animations on scroll
+const revealEls = document.querySelectorAll(".reveal");
+if (revealEls.length > 0) {
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReducedMotion) {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  } else {
+    const io = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.18, rootMargin: "0px 0px -10% 0px" }
+    );
+    revealEls.forEach((el) => io.observe(el));
+  }
+}
+
+// Assign stagger index for grid animations
+document.querySelectorAll(".grid-animate").forEach((grid) => {
+  const children = Array.from(grid.children);
+  children.forEach((child, idx) => {
+    child.style.setProperty("--i", String(idx));
+  });
+});
+
 // Dashboard (hamburger) toggle
 navBurger.addEventListener("click", () => {
   navMenu.classList.toggle("open");
@@ -89,9 +119,11 @@ document.addEventListener("click", (event) => {
 
 // Fake form submission (front-end only)
 const form = document.getElementById("applyForm");
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  alert("Thank you for applying! Our team will contact you within 24 hours.");
-  form.reset();
-});
+if (form) {
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    alert("Thank you for applying! Our team will contact you within 24 hours.");
+    form.reset();
+  });
+}
 
